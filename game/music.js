@@ -41,13 +41,14 @@ document.addEventListener('visibilitychange',()=>{
  else if(window.game && !game.scene.getScene(route[index][0])?.frozen)playMusic()
 })
 
+const effectsVolume = 0.55
 let effectsMuted=false
 let effectsBus
 try{effectsMuted=localStorage.getItem('effectsMuted')==='yes'}catch{}
 function effectsCaption(){return effectsMuted?'ЗВУКИ ВЫКЛ':'ЗВУКИ ВКЛ'}
 function toggleEffects(scene){
  effectsMuted=!effectsMuted
- if(effectsBus)effectsBus.gain.value=effectsMuted?0:1
+ if(effectsBus)effectsBus.gain.value=effectsMuted ? 0 : effectsVolume
  try{localStorage.setItem('effectsMuted',effectsMuted?'yes':'no')}catch{}
  scene.effectsLabel?.setText(effectsCaption())
  if(!effectsMuted&&!scene.frozen){
@@ -64,7 +65,7 @@ function startEffects(){
  if(!soundContext){
   soundContext=new Context()
   effectsBus=soundContext.createGain()
-  effectsBus.gain.value=effectsMuted?0:1
+  effectsBus.gain.value=effectsMuted ? 0 : effectsVolume
   effectsBus.connect(soundContext.destination)
   for(const [name,data] of Object.entries(effectClips)){
    const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0))
