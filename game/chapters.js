@@ -2,22 +2,14 @@ class Interlude extends Chapter{
  constructor(name){super(name)}
  create(){
  const [kind,pic]=this.step
- this.kind=kind;this.points=0;this.lastTap=-5;this.round=0;this.selected=-1;this.lean=0;this.lane=1;this.rest=0;this.hop=-1
+ this.kind=kind
+ this.points=0
+ this.lean=0
+ this.rest=0
  background(this,pic)
- this.add.rectangle(384,288,768,576,0x050a24,.27)
+ if(kind==='Kitchen')return this.kitchen()
  this.hud()
- this.hero=this.add.sprite(384,453,'runner','hero_idle_00').setOrigin(.5,1)
-if(kind==='Kitchen'){
- this.hero.setTexture('tea7').setFlipX(true).setOrigin(1,1).setPosition(750,410).setScale(4).setDepth(3)
- 
- panel(this,384,466,768,118,0x050e27,.72)
- this.hint.setText('Что делать после ссоры?')
- this.choices=['Написать','Вскипятить','Позвонить'].map((label,i)=>{
- const button=panel(this,138+i*246,435,222,53);this.add.image(59+i*246,435,['sms','kettle','call'][i]).setDisplaySize(40,40).setDepth(99)
- return {button,label:textAt(this,158+i*246,435,(i+1)+'  '+label,17)}
- })
- this.bar=panel(this,384,495,460,7,0xffb875)
- }else{
+ this.hero=this.add.sprite(384,453,'performer','balance_0').setOrigin(.5,1)
  this.hint.setText('Удерживай левую или правую сторону для равновесия')
  panel(this,384,105,340,8);panel(this,384,105,96,8,0x82e1f9)
  this.dot=this.add.circle(384,105,10,0xffbf6b).setDepth(100)
@@ -26,54 +18,82 @@ if(kind==='Kitchen'){
  for(const x of [112,656])this.add.image(x,457,'monitor').setDisplaySize(110,87).setDepth(6)
  this.keys=this.input.keyboard.createCursorKeys()
  }
- }
- key(k){
-  if(this.kind==='Balance')return
-  const actions={Digit1:0,Digit2:1,Digit3:2,ArrowLeft:0,ArrowUp:1,ArrowRight:2,Space:2,Enter:2}
-  if(Object.hasOwn(actions,k))this.choose(actions[k])
- }
- choose(i){
-  if(this.rest||this.age>=this.step[3]-3)return
-  this.lastTap=this.age
-  this.selected=i
-  const replies=[
-   ['Стереть последнее слово. И ещё одно.','Чайник загудел. Стало чуть легче.','Гудки слышны из соседней комнаты.'],
-   ['«Чаю будешь?» Две галочки.','Ставлю на стол вторую чашку.','За стеной тихо смеются.'],
-   ['«Я на кухне».','Она достала варенье.','Дверь открывается ещё до гудка.']
+ kitchen(){
+  this.lastTap=-10
+  this.touches=0
+  this.turned=0
+  this.accepted=false
+  if(!this.textures.exists('offering'))this.textures.addImage('offering',I.offering)
+  this.answer=this.add.image(384,288,'offering').setDisplaySize(768,576).setAlpha(0)
+  this.pauseLabel=plate(this,729,36,50,46)
+  for(const x of [723,735])panel(this,x,36,6,18,0xffcd86,1).setDepth(100)
+  this.caption=textAt(this,384,534,'',21,'#fff5dc').setStroke('#100d20',6)
+  this.objects=[
+   [402,394,45,29,'«Прости». Так и лежит в черновиках.','Она в двух шагах. Зачем я ей пишу?'],
+   [375,333,39,35,'Её любимая кружка.','Чай ещё горячий.'],
+   [73,258,47,45,'Вода уже кипит.','Щёлкнул чайник. И снова тихо.'],
+   [702,248,62,41,'Опять наш старый приёмник.','Сейчас хочется тишины.'],
+   [470,338,53,33,'Она всегда оставляет мне последнюю дольку.','Одна долька на двоих.'],
+   [622,419,78,95,'Мой стул всё ещё здесь.','Может, просто посидеть рядом?'],
+   [230,283,94,119,'Я хотел сказать…','Она чуть слышно вздохнула.'],
+   [407,168,112,89,'Во дворе замело мои следы.','Снег всё идёт.']
   ]
-  this.hint.setText(replies[this.round][i])
+  this.glint=this.add.image(0,0,'guide').setScale(.27).setAlpha(0)
+  this.look=-1
+ }
+ findObject(p){
+  return this.objects.findIndex(([x,y,w,h])=>Math.abs(p.x-x)<w&&Math.abs(p.y-y)<h)
+ }
+ move(p){
+  if(this.kind==='Kitchen'&&!this.turned)this.look=this.findObject(p)
  }
  up(){this.hold=0}
  down(p){
-  if(this.kind==='Kitchen'&&Math.abs(p.y-435)<=27){
-   const i=this.choices.findIndex(({button})=>Math.abs(p.x-button.x)<=111)
-   if(i>=0)this.choose(i)
+  if(this.kind==='Balance'){this.hold=p.x<384?-1:1;return}
+  if(this.turned){
+   if(Math.hypot(p.x-462,p.y-388)<43||this.findObject(p)===5)this.accepted=true
+   return
   }
- if(this.kind==='Balance')this.hold=p.x<384?-1:1
+  const i=this.findObject(p)
+  if(i<0)return
+  const obj=this.objects[i]
+  this.reply=obj[obj.seen?5:4]
+  obj.seen=true
+  this.touches++
+  this.lastTap=this.age
+  this.look=i
+ }
+ roomFrame(){
+  const a=this.age,quiet=a-this.lastTap,end=this.step[3]
+  if(!this.turned&&((a>=13&&quiet>=6)||a>=end-7))this.turned=a
+  if(this.turned){
+   const elapsed=a-this.turned
+   this.answer.alpha=Math.min(1,elapsed/.55)
+   this.glint.alpha=0
+   let line=elapsed<.5?'':'— Будешь?'
+   if(elapsed>4)line='— Садись. Я тебе оставила.'
+   if(elapsed>9)line=''
+   if(this.accepted)line='— Спасибо.'
+   if(a>end-4)line='Мы так и просидели до полуночи.'
+   this.caption.setText(line)
+   return
+  }
+  const hint=a>=7||this.touches>=3
+  const target=quiet<.65?this.look:[0,1,2,4,5,6][Math.floor(a/2)%6]
+  if(target>=0){
+   const [x,y]=this.objects[target]
+   this.glint.setPosition(x,y).setAlpha(quiet<.65?.8:hint?0:.45*Math.pow(sin(pi*a/2),4))
+  }
+  let line=a<3?'Надо же что-то сказать…':''
+  if(hint)line='Может, просто немного помолчать?'
+  if(quiet<2.1)line=this.reply
+  if(a>=19&&quiet>1)line='Подожду. Пусть она заговорит первой.'
+  this.caption.setText(line)
  }
  frame(dt){
  const a=this.age
  if(a>=this.step[3]){go(this,index+1);return}
- 
-if(this.kind==='Kitchen'){
-  this.hero.y=410+sin(a*2)
- this.choices.forEach(({button,label},i)=>{
-  const active=i===this.selected&&a-this.lastTap<.6
-  button.setFillStyle(active?0x395679:0x050e27,.93)
-  label.setColor(active?'#ffcd85':'#ffffff')
- })
- const playTime=this.step[3]-3
- const phase=a*3/playTime
- this.round=Math.min(2,Math.floor(phase))
- this.bar.displayWidth=460*(1-phase%1)
- if(a-this.lastTap>2)this.hint.setText(['Что делать после ссоры?','На столе одна чашка. А нас двое.','За дверью послышались шаги…'][this.round])
- if(a>=playTime){
-  this.hint.setText('Сидим рядом. Чай опять остыл.')
-  this.bar.visible=false
-  this.choices.forEach(({label})=>label.setAlpha(.42))
- }
- }else{
-
+ if(this.kind==='Kitchen')return this.roomFrame()
  if(a>=this.rest){
   const push=this.keys.left.isDown?-1:this.keys.right.isDown?1:this.hold
   this.lean+=dt*(push*1.55+sin(a*2.8)*.75+sin(a*.94)*.63+this.lean*.64)
@@ -92,7 +112,4 @@ if(this.kind==='Kitchen'){
  this.dot.x=384+this.lean*162
  this.counter.setText('Падения  '+this.points)
  }
- }
 }
-
-
