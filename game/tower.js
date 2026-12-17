@@ -87,6 +87,7 @@ class TowerRun extends Chapter{
   const p=(t-f.at)/f.time
   const hero=position(f,p),offset=376+hero.y
   const up=Math.max(0,(t-this.hop)*(.73-t+this.hop)*680)
+  movementAudio(this,t,this.hop,-2,up>0)
   this.towerImage.y=Math.round(offset-this.baseY)
   const running=p<.08||p>.92?'hero_run_0':'hero_stairs_run_0'
   this.hero.setFrame(up?jumpingPose((t-this.hop)/.73):running+Math.floor(t*13)%8).setPosition(hero.x,378-up).setFlipX(f.side<0)

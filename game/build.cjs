@@ -21,7 +21,11 @@ for(const name of ['runner','runner-wind','performer']){
 }
 const clips=[null]
 for(let i=1;i<=8;i++)clips.push('data:audio/mpeg;base64,'+fs.readFileSync('music/'+i+'.mp3').toString('base64'))
-let app='const musicClips='+JSON.stringify(clips)+';\n'+'const actorData='+JSON.stringify(actorData)+';\n'+'const levelArt='+JSON.stringify(levelArt)+';\n'+['world','music','story','layout','motion','camera','lighting','effects','blizzard','run','chapters','river','tower','boot'].map(k=>fs.readFileSync(k+'.js','utf8')).join('\n')
+const effects={}
+for(const file of fs.readdirSync('sfx')){
+ if(file.endsWith('.mp3'))effects[file.slice(0,-4)]=fs.readFileSync('sfx/'+file).toString('base64')
+}
+let app='const effectClips='+JSON.stringify(effects)+';\n'+'const musicClips='+JSON.stringify(clips)+';\n'+'const actorData='+JSON.stringify(actorData)+';\n'+'const levelArt='+JSON.stringify(levelArt)+';\n'+['world','music','story','layout','motion','camera','lighting','effects','blizzard','run','chapters','river','tower','boot'].map(k=>fs.readFileSync(k+'.js','utf8')).join('\n')
 fs.writeFileSync(process.argv[2]||'index.html',fs.readFileSync('index.tpl','utf8').replace('/*ENGINE*/',()=>fs.readFileSync('../phaser.min.js','utf8').replaceAll('</script','<\\/script')).replace('/*DATA*/',()=> 'const A='+JSON.stringify(A)+',F='+JSON.stringify(F)).replace('/*APP*/',()=>app))
 
 

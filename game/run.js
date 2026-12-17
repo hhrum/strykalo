@@ -20,7 +20,7 @@ class Run extends Chapter{
  this.last=index===15
  this.offset=index===4?1320:0
  this.cues=this.step[4].slice()
- this.memoryAt=-5;this.dogAt=-20;this.wind=-20;this.joy=-20
+ this.memoryAt=-5;this.barked=-1;this.traffic=null;this.breeze=null;this.dogAt=-20;this.wind=-20;this.joy=-20
  if(this.last){hazards=hazards.filter(a=>a.at<duration-4);gems=gems.filter(g=>g.at<duration-4)}
  this.sky=plane(this,'distant',0)
  this.road=plane(this,'pavement',3)
@@ -103,6 +103,8 @@ class Run extends Chapter{
  if(this.hall)this.road(shift,()=>{
   for(let x=-Math.round(mod(d,768));x<768;x+=768)c.drawImage(I.floor,0,42,384,30,x,447,768,129)
  })
+ movementAudio(this,t,jump,slide,h>0)
+ streetAudio(this)
  const pose=low?slidingPose((t-slide)/.57):h?jumpingPose((t-jump)/.72):'hero_run_0'+Math.floor(t*14)%8
  this.hero.setTexture(this.storm?.shield?'runner-wind':'runner',pose).setPosition(X+pan,Y-h+shift).setAlpha(t-hit<.24?.56:1)
  this.shadow.setPosition(X+pan,Y+shift)

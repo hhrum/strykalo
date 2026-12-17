@@ -102,6 +102,7 @@ class Chapter extends Phaser.Scene{
  this.input.on('pointerupoutside',()=>{this.hold=0;pressed=null})
  this.input.keyboard.on('keydown',e=>{
   if(e.repeat)return
+  if(e.code==='KeyM')return toggleMusic(this)
   if(this.frozen&&['Enter','Space'].includes(e.code))return this.pauseGame()
   if(e.code==='Escape')return go(this,0)
   if(e.code==='KeyR')return go(this,index)
@@ -110,6 +111,7 @@ class Chapter extends Phaser.Scene{
  })
  this.input.on('pointerdown',p=>{
   if(this.frozen){
+   if(Math.abs(p.x-384)<=147&&Math.abs(p.y-459)<=26)return toggleMusic(this)
    if(Math.abs(p.x-384)<=150){
     if(Math.abs(p.y-259)<=31)this.pauseGame()
     else if(Math.abs(p.y-331)<=26)go(this,index)
@@ -125,18 +127,29 @@ class Chapter extends Phaser.Scene{
  }
  pauseGame(){
   if(!this.pauseLabel)return
-  this.frozen=!this.frozen; if(this.frozen)soundtrack.pause();else playMusic();this.hold=0;pressed=null
+  this.frozen=!this.frozen
+  this.hold=0
+  pressed=null
   if(this.frozen){
-   this.overlay=[
+   soundtrack.pause()
+   soundContext?.suspend()
+  }else{
+   playMusic()
+   soundContext?.resume()
+  }
+  if(this.frozen){
+   const musicKey=menuKey(this,384,459,294,musicCaption(),false,203)
+   this.musicLabel=musicKey[1]
+   this.overlay=[...musicKey,
     panel(this,384,288,768,576,0x03091c,.73).setDepth(200),
-    plate(this,384,288,406,378,false,201),
+    plate(this,384,305,406,416,false,201),
     textAt(this,384,151,'П А У З А',32,'#fff2d6').setDepth(202),
     textAt(this,384,192,this.step[2],17,'#90dcff').setDepth(202),
     ...menuKey(this,384,259,294,'▶   ПРОДОЛЖИТЬ',true,203),
     ...menuKey(this,384,331,294,'ЗАНОВО',false,203),
     ...menuKey(this,384,395,294,'В МЕНЮ',false,203)
    ]
-  }else this.overlay.forEach(item=>item.destroy())
+  }else{this.musicLabel=null;this.overlay.forEach(item=>item.destroy())}
  }
  hud(){
   const balance=this.step[0]==='Balance'
@@ -197,9 +210,10 @@ class Card extends Chapter{
   }
  }else{
   this.picker=null
+  this.musicLabel=menuKey(this,660,235,184,musicCaption())[1]
   menuKey(this,384,491,282,'ВЫБРАТЬ МОМЕНТ')
  }
- menuKey(this,384,index?500:424,282,index?'В МЕНЮ':'▶   БЕЖАТЬ',true)
+ menuKey(this,384,index?500:424,282,index?'В МЕНЮ':'БЕЖАТЬ',true)
  if(!index)textAt(this,384,554,'Прыжок — тап или пробел     Подкат — свайп вниз или ↓',17).setStroke('#06122a',5)
  }
  }
@@ -242,6 +256,7 @@ class Card extends Chapter{
    if(entry.target!==1)runSeed=crypto.getRandomValues(new Uint32Array(1))[0]
    return go(this,entry.target)
   }
+  if(p&&Math.abs(p.x-660)<=92&&Math.abs(p.y-235)<=28)return toggleMusic(this)
   if(p&&Math.abs(p.x-384)>141)return
   if(p&&Math.abs(p.y-491)<=26)return this.openPicker()
   if(!p||Math.abs(p.y-424)<=31)go(this,1)

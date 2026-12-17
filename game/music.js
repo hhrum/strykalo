@@ -1,7 +1,7 @@
 // Album track, offset within the exported clip.
 const cues = {2:[1,0],4:[2,0],6:[3,0],8:[6,0],10:[4,0],12:[5,0],13:[5,36],15:[7,0],16:[8,0],17:[8,8]}
 const soundtrack = new Audio()
-soundtrack.volume = .72
+soundtrack.volume = .3
 let currentSong = 0
 function playMusic(){
  if(currentSong && soundtrack.paused && !soundtrack.ended && !document.hidden){
@@ -9,6 +9,7 @@ function playMusic(){
  }
 }
 function scoreScene(previous,next){
+ stopEffects()
  const [track,offset] = cues[next] || [0,0]
  if(track && track===currentSong && next===previous+1 && Math.abs(soundtrack.currentTime-offset)<.25)return
  soundtrack.pause()
@@ -19,6 +20,7 @@ function scoreScene(previous,next){
  playMusic()
 }
 function unlockMusic(){
+ startEffects()
  if(!currentSong){
   soundtrack.src=musicClips[1]
   soundtrack.play().catch(()=>{}); soundtrack.pause()
@@ -33,3 +35,69 @@ document.addEventListener('visibilitychange',()=>{
  else if(window.game && !game.scene.getScene(route[index][0])?.frozen)playMusic()
 })
 
+let soundContext
+const sounds={}
+const playing=new Set()
+function startEffects(){
+ if(!window.AudioContext)return
+ if(!soundContext){
+  soundContext=new AudioContext()
+  for(const [name,data] of Object.entries(effectClips)){
+   const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0))
+   soundContext.decodeAudioData(bytes.buffer).then(buffer=>sounds[name]=buffer)
+  }
+ }
+ if(soundContext.state!=='running')soundContext.resume()
+}
+function sound(name,volume,loop=false,rate=1){
+ if(!sounds[name])return
+ const source=soundContext.createBufferSource()
+ const gain=soundContext.createGain()
+ gain.gain.value=volume
+ source.buffer=sounds[name]
+ source.loop=loop
+ source.playbackRate.value=rate
+ source.connect(gain).connect(soundContext.destination)
+ playing.add(source)
+ source.onended=()=>playing.delete(source)
+ source.start()
+ return gain
+}
+function stopEffects(){
+ for(const source of playing)source.stop()
+ playing.clear()
+ if(soundContext?.state==='suspended'&&!document.hidden)soundContext.resume()
+}
+function movementAudio(scene,time,leap,skid,airborne){
+ const beat=Math.floor(time*3.5)
+ if(leap>=0&&scene.heardJump!==leap){
+  scene.heardJump=leap
+  sound('jump',.37)
+ }
+ if(skid>=0&&scene.heardSlide!==skid){
+  scene.heardSlide=skid
+  sound('slide',.34)
+ }
+ if(beat!==scene.beat&&!airborne&&time-skid>.57){
+  sound(scene.hall||scene.flights?'stair':'step',.17,false,.94+Math.random()*.12)
+ }
+ scene.beat=beat
+}
+function streetAudio(scene){
+ if(scene.hall)return
+ scene.traffic??=sound('street',.12,true)
+ scene.breeze??=sound('wind',0,true)
+ const gust=Math.max(0,1-(t-scene.wind)/2)
+ scene.breeze?.gain.setTargetAtTime(.035+.22*(scene.storm?.power||0)+.18*gust,soundContext.currentTime,.18)
+ if(t-scene.dogAt>=1.7&&scene.dogAt>=0&&scene.barked!==scene.dogAt){
+  scene.barked=scene.dogAt
+  sound('bark',.39)
+ }
+}
+try{soundtrack.muted=localStorage.getItem('musicMuted')==='yes'}catch{}
+function musicCaption(){return soundtrack.muted?'МУЗЫКА ВЫКЛ':'МУЗЫКА ВКЛ'}
+function toggleMusic(scene){
+ soundtrack.muted=!soundtrack.muted
+ try{localStorage.setItem('musicMuted',soundtrack.muted?'yes':'no')}catch{}
+ scene.musicLabel?.setText(musicCaption())
+}
