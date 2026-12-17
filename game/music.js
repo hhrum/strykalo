@@ -28,6 +28,12 @@ function unlockMusic(){
  window.removeEventListener('pointerdown',unlockMusic,true)
  window.removeEventListener('keydown',unlockMusic,true)
 }
+function wakeEffects(){
+ if(!document.hidden && !window.game?.scene.getScene(route[index][0])?.frozen)startEffects()
+}
+for(const input of ['pointerup','touchend','click','keydown']){
+ window.addEventListener(input,wakeEffects,true)
+}
 window.addEventListener('pointerdown',unlockMusic,true)
 window.addEventListener('keydown',unlockMusic,true)
 document.addEventListener('visibilitychange',()=>{
@@ -44,14 +50,19 @@ function toggleEffects(scene){
  if(effectsBus)effectsBus.gain.value=effectsMuted?0:1
  try{localStorage.setItem('effectsMuted',effectsMuted?'yes':'no')}catch{}
  scene.effectsLabel?.setText(effectsCaption())
+ if(!effectsMuted&&!scene.frozen){
+  startEffects()
+  sound('jump',.85)
+ }
 }
 let soundContext
 const sounds={}
 const playing=new Set()
 function startEffects(){
- if(!window.AudioContext)return
+ const Context=window.AudioContext||window.webkitAudioContext
+ if(!Context)return
  if(!soundContext){
-  soundContext=new AudioContext()
+  soundContext=new Context()
   effectsBus=soundContext.createGain()
   effectsBus.gain.value=effectsMuted?0:1
   effectsBus.connect(soundContext.destination)
@@ -60,7 +71,7 @@ function startEffects(){
    soundContext.decodeAudioData(bytes.buffer).then(buffer=>sounds[name]=buffer)
   }
  }
- if(soundContext.state!=='running')soundContext.resume()
+ if(soundContext.state!=='running')soundContext.resume().catch(()=>{})
 }
 function sound(name,volume,loop=false,rate=1){
  if(!sounds[name])return
@@ -85,26 +96,26 @@ function movementAudio(scene,time,leap,skid,airborne){
  const beat=Math.floor(time*3.5)
  if(leap>=0&&scene.heardJump!==leap){
   scene.heardJump=leap
-  sound('jump',.37)
+  sound('jump',.95)
  }
  if(skid>=0&&scene.heardSlide!==skid){
   scene.heardSlide=skid
-  sound('slide',.34)
+  sound('slide',.62)
  }
  if(beat!==scene.beat&&!airborne&&time-skid>.57){
-  sound(scene.hall||scene.flights?'stair':'step',.17,false,.94+Math.random()*.12)
+  sound(scene.hall||scene.flights?'stair':'step',.42,false,.94+Math.random()*.12)
  }
  scene.beat=beat
 }
 function streetAudio(scene){
  if(scene.hall)return
- scene.traffic??=sound('street',.12,true)
+ scene.traffic??=sound('street',.2,true)
  scene.breeze??=sound('wind',0,true)
  const gust=Math.max(0,1-(t-scene.wind)/2)
- scene.breeze?.gain.setTargetAtTime(.035+.22*(scene.storm?.power||0)+.18*gust,soundContext.currentTime,.18)
+ scene.breeze?.gain.setTargetAtTime(.075+.26*(scene.storm?.power||0)+.18*gust,soundContext.currentTime,.18)
  if(t-scene.dogAt>=1.7&&scene.dogAt>=0&&scene.barked!==scene.dogAt){
   scene.barked=scene.dogAt
-  sound('bark',.39)
+  sound('bark',.62)
  }
 }
 try{soundtrack.muted=localStorage.getItem('musicMuted')==='yes'}catch{}
@@ -114,4 +125,6 @@ function toggleMusic(scene){
  try{localStorage.setItem('musicMuted',soundtrack.muted?'yes':'no')}catch{}
  scene.musicLabel?.setText(musicCaption())
 }
+
+
 
