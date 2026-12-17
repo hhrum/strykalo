@@ -111,7 +111,10 @@ class Chapter extends Phaser.Scene{
  })
  this.input.on('pointerdown',p=>{
   if(this.frozen){
-   if(Math.abs(p.x-384)<=147&&Math.abs(p.y-459)<=26)return toggleMusic(this)
+   if(Math.abs(p.y-459)<=26){
+    if(Math.abs(p.x-290)<=90)return toggleMusic(this)
+    if(Math.abs(p.x-478)<=90)return toggleEffects(this)
+   }
    if(Math.abs(p.x-384)<=150){
     if(Math.abs(p.y-259)<=31)this.pauseGame()
     else if(Math.abs(p.y-331)<=26)go(this,index)
@@ -138,9 +141,11 @@ class Chapter extends Phaser.Scene{
    soundContext?.resume()
   }
   if(this.frozen){
-   const musicKey=menuKey(this,384,459,294,musicCaption(),false,203)
+   const musicKey=menuKey(this,290,459,180,musicCaption(),false,203)
+   const effectsKey=menuKey(this,478,459,180,effectsCaption(),false,203)
+   this.effectsLabel=effectsKey[1]
    this.musicLabel=musicKey[1]
-   this.overlay=[...musicKey,
+   this.overlay=[...musicKey,...effectsKey,
     panel(this,384,288,768,576,0x03091c,.73).setDepth(200),
     plate(this,384,305,406,416,false,201),
     textAt(this,384,151,'П А У З А',32,'#fff2d6').setDepth(202),
@@ -149,7 +154,7 @@ class Chapter extends Phaser.Scene{
     ...menuKey(this,384,331,294,'ЗАНОВО',false,203),
     ...menuKey(this,384,395,294,'В МЕНЮ',false,203)
    ]
-  }else{this.musicLabel=null;this.overlay.forEach(item=>item.destroy())}
+  }else{this.musicLabel=null;this.effectsLabel=null;this.overlay.forEach(item=>item.destroy())}
  }
  hud(){
   const balance=this.step[0]==='Balance'
@@ -210,6 +215,7 @@ class Card extends Chapter{
   }
  }else{
   this.picker=null
+  this.effectsLabel=menuKey(this,660,299,184,effectsCaption())[1]
   this.musicLabel=menuKey(this,660,235,184,musicCaption())[1]
   menuKey(this,384,491,282,'ВЫБРАТЬ МОМЕНТ')
  }
@@ -256,6 +262,7 @@ class Card extends Chapter{
    if(entry.target!==1)runSeed=crypto.getRandomValues(new Uint32Array(1))[0]
    return go(this,entry.target)
   }
+  if(p&&Math.abs(p.x-660)<=92&&Math.abs(p.y-299)<=28)return toggleEffects(this)
   if(p&&Math.abs(p.x-660)<=92&&Math.abs(p.y-235)<=28)return toggleMusic(this)
   if(p&&Math.abs(p.x-384)>141)return
   if(p&&Math.abs(p.y-491)<=26)return this.openPicker()
@@ -263,4 +270,5 @@ class Card extends Chapter{
  }
  key(k){if(['Space','Enter','ArrowRight'].includes(k))this.down()}
 }
+
 

@@ -1,7 +1,7 @@
 // Album track, offset within the exported clip.
 const cues = {2:[1,0],4:[2,0],6:[3,0],8:[6,0],10:[4,0],12:[5,0],13:[5,36],15:[7,0],16:[8,0],17:[8,8]}
 const soundtrack = new Audio()
-soundtrack.volume = .3
+soundtrack.volume = .1
 let currentSong = 0
 function playMusic(){
  if(currentSong && soundtrack.paused && !soundtrack.ended && !document.hidden){
@@ -35,6 +35,16 @@ document.addEventListener('visibilitychange',()=>{
  else if(window.game && !game.scene.getScene(route[index][0])?.frozen)playMusic()
 })
 
+let effectsMuted=false
+let effectsBus
+try{effectsMuted=localStorage.getItem('effectsMuted')==='yes'}catch{}
+function effectsCaption(){return effectsMuted?'ЗВУКИ ВЫКЛ':'ЗВУКИ ВКЛ'}
+function toggleEffects(scene){
+ effectsMuted=!effectsMuted
+ if(effectsBus)effectsBus.gain.value=effectsMuted?0:1
+ try{localStorage.setItem('effectsMuted',effectsMuted?'yes':'no')}catch{}
+ scene.effectsLabel?.setText(effectsCaption())
+}
 let soundContext
 const sounds={}
 const playing=new Set()
@@ -42,6 +52,9 @@ function startEffects(){
  if(!window.AudioContext)return
  if(!soundContext){
   soundContext=new AudioContext()
+  effectsBus=soundContext.createGain()
+  effectsBus.gain.value=effectsMuted?0:1
+  effectsBus.connect(soundContext.destination)
   for(const [name,data] of Object.entries(effectClips)){
    const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0))
    soundContext.decodeAudioData(bytes.buffer).then(buffer=>sounds[name]=buffer)
@@ -57,7 +70,7 @@ function sound(name,volume,loop=false,rate=1){
  source.buffer=sounds[name]
  source.loop=loop
  source.playbackRate.value=rate
- source.connect(gain).connect(soundContext.destination)
+ source.connect(gain).connect(effectsBus)
  playing.add(source)
  source.onended=()=>playing.delete(source)
  source.start()
@@ -101,3 +114,4 @@ function toggleMusic(scene){
  try{localStorage.setItem('musicMuted',soundtrack.muted?'yes':'no')}catch{}
  scene.musicLabel?.setText(musicCaption())
 }
+
