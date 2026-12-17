@@ -1,7 +1,7 @@
 // Album track, offset within the exported clip.
 const cues = {2:[1,0],4:[2,0],6:[3,0],8:[6,0],10:[4,0],12:[5,0],13:[5,36],15:[7,0],16:[8,0],17:[8,8]}
 const soundtrack = new Audio()
-soundtrack.volume = .1
+soundtrack.volume = .3
 let currentSong = 0
 function playMusic(){
  if(currentSong && soundtrack.paused && !soundtrack.ended && !document.hidden){
