@@ -25,6 +25,7 @@ function go(scene,n){
  scene.leaving=true
  if(n<=1){total=falls=river=0}
  if(n===1&&index===0)runSeed=crypto.getRandomValues(new Uint32Array(1))[0]
+ scoreScene(index,n)
  index=n
  scene.scene.start(route[n][0])
 }
@@ -124,7 +125,7 @@ class Chapter extends Phaser.Scene{
  }
  pauseGame(){
   if(!this.pauseLabel)return
-  this.frozen=!this.frozen;this.hold=0;pressed=null
+  this.frozen=!this.frozen; if(this.frozen)soundtrack.pause();else playMusic();this.hold=0;pressed=null
   if(this.frozen){
    this.overlay=[
     panel(this,384,288,768,576,0x03091c,.73).setDepth(200),
@@ -247,3 +248,4 @@ class Card extends Chapter{
  }
  key(k){if(['Space','Enter','ArrowRight'].includes(k))this.down()}
 }
+
