@@ -10,7 +10,7 @@ class Interlude extends Chapter{
  if(kind==='Kitchen')return this.kitchen()
  this.hud()
  this.hero=this.add.sprite(384,453,'performer','balance_0').setOrigin(.5,1)
- this.hint.setText('Удерживай левую или правую сторону для равновесия')
+ this.arrows=[-1,1].map(side=>textAt(this,384+side*213,103,side<0?'←':'→',38).setStroke('#071832',5))
  panel(this,384,105,340,8);panel(this,384,105,96,8,0x82e1f9)
  this.dot=this.add.circle(384,105,10,0xffbf6b).setDepth(100)
  this.hero.setTexture('performer','balance_0').setScale(3).setDepth(5)
@@ -29,7 +29,7 @@ class Interlude extends Chapter{
   for(const x of [723,735])panel(this,x,36,6,18,0xffcd86,1).setDepth(100)
   this.caption=textAt(this,384,534,'',21,'#fff5dc').setStroke('#100d20',6)
   this.objects=[
-   [402,394,45,29,'«Прости». Так и лежит в черновиках.','Она в двух шагах. Зачем я ей пишу?'],
+   [341,380,32,22,'«Прости». Так и лежит в черновиках.','Она в двух шагах. Зачем я ей пишу?'],
    [375,333,39,35,'Её любимая кружка.','Чай ещё горячий.'],
    [73,258,47,45,'Вода уже кипит.','Щёлкнул чайник. И снова тихо.'],
    [702,248,62,41,'Опять наш старый приёмник.','Сейчас хочется тишины.'],
@@ -51,7 +51,7 @@ class Interlude extends Chapter{
  down(p){
   if(this.kind==='Balance'){this.hold=p.x<384?-1:1;return}
   if(this.turned){
-   if(Math.hypot(p.x-462,p.y-388)<43||this.findObject(p)===5)this.accepted=true
+   if(Math.hypot(p.x-525,p.y-351)<55||this.findObject(p)===5)this.accepted=true
    return
   }
   const i=this.findObject(p)
@@ -71,7 +71,7 @@ class Interlude extends Chapter{
    this.answer.alpha=Math.min(1,elapsed/.55)
    this.glint.alpha=0
    let line=elapsed<.5?'':'— Будешь?'
-   if(elapsed>4)line='— Садись. Я тебе оставила.'
+   if(elapsed>4)line='— Садись, если хочешь.'
    if(elapsed>9)line=''
    if(this.accepted)line='— Спасибо.'
    if(a>end-4)line='Мы так и просидели до полуночи.'
@@ -110,6 +110,14 @@ class Interlude extends Chapter{
  }
  this.hero.setFrame(pose).setPosition(384,464)
  this.dot.x=384+this.lean*162
+ const correction=Math.abs(this.lean)>.22?-Math.sign(this.lean):0
+ this.arrows.forEach((arrow,i)=>{
+  const active=correction===(i?1:-1)
+  arrow.setColor(active?'#ffcd70':'#b9d6f1').setAlpha(active?1:.48)
+ })
+ if(correction)this.hint.setText(correction<0?'←  Удерживай левую половину экрана или клавишу ←':'Удерживай правую половину экрана или клавишу →')
+ else this.hint.setText(a<3?'Удерживай точку в голубой зоне':'Точка в центре — отпусти')
  this.counter.setText('Падения  '+this.points)
  }
 }
+

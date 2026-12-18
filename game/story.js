@@ -9,14 +9,14 @@ const route=[
  ['Ice',2,'03   92',36],
  ['Slide',3,'Подъезд','На том берегу горело одно окно.\nКажется, я помню этот подъезд.',5],
  ['Stairs',3,'04   ТЕНИ',36],
- ['Slide',4,'Дома','Я остановился в дверях кухни.\nС чего начать после нашей ссоры?',5],
+ ['Slide',4,'Дома','Кажется, она до сих пор обижается…\nИ как себя вести, неясно.',5],
  ['Kitchen',4,'КУХНЯ',36],
  ['Slide',5,'За кулисами','Я открыл глаза. В зеркале гримёрки\nвместо гирлянды горели лампочки.',5],
  ['Run',5,'06   ЗА КУЛИСАМИ',36,[[4,'flash'],[9,'flash'],[14,'bells'],[19,'flash'],[25,'bells'],[31,'flash'],[34,'bells']]],
  ['Balance',6,'06   ДЕЛАТЬ ЭТО ТРЕЗВЫМ',36],
  ['Slide',7,'Обратный путь','Среди сотен огней я узнал один.\nОн вёл меня домой.',5],
  ['Run',7,'07   БЕСПОЛЕЗНО',36,[[3,'memory',6],[8,'memory',5],[13,'memory',4],[18,'memory',3],[23,'memory',2],[28,'memory',1],[33,'bells']]],
- ['Slide',9,'08   Подворотня — мой дом','Та же скамейка. Тот же фонарь.\nЯ остановился. И звезда сама легла на ладонь.',8],
+ ['Slide',9,'','Та же скамейка. Тот же фонарь.\nЯ остановился. И звезда сама легла на ладонь.',8],
  ['End',7,'РАЗВЛЕЧЕНИЕ']
 ]
 let index=0,total=0,falls=0,river=0
@@ -193,7 +193,17 @@ class Card extends Chapter{
  const bg=background(this,pic)
  this.tweens.add({targets:bg,scale:bg.scaleX*1.06,duration:8000,ease:'Sine.easeInOut'})
  this.star=this.add.image(613,138,'guide').setVisible(pic!==0)
- if(kind==='Slide'){
+ if(index===9){
+  this.star.setVisible(false)
+  plate(this,384,472,688,184)
+  textAt(this,384,425,line,22)
+  menuKey(this,384,514,282,'Помириться',true)
+ }else if(index===16){
+  plate(this,384,487,704,150)
+  textAt(this,384,466,line,22)
+  textAt(this,384,534,'ДАЛЬШЕ    ▸',16,'#96dbff')
+  this.progress=this.add.rectangle(46,551,1,3,0xffbe73).setOrigin(0).setDepth(101)
+ }else if(kind==='Slide'){
  plate(this,384,474,724,174)
  textAt(this,384,417,title,22,'#ffc177')
  textAt(this,384,477,line,22)
@@ -232,7 +242,7 @@ class Card extends Chapter{
  if(this.progress){this.progress.displayWidth=676*this.age/this.step[4];if(this.age>=this.step[4])this.down()}
  }
  openPicker(){
-  const labels=['31 декабря','Ускользает','Диктор','О брат · Вьюга','У реки','Льдины','Подъезд','Бег по лестнице','Дома','Кухня','За кулисами','Бег за кулисами','Равновесие','Обратный путь','Бесполезно','Подворотня — мой дом','Итоги']
+  const labels=['31 декабря','Ускользает','Диктор','О брат · Вьюга','У реки','Льдины','Подъезд','Бег по лестнице','Дома','Кухня','За кулисами','Бег за кулисами','Равновесие','Обратный путь','Бесполезно','Во дворе','Итоги']
   this.picker=[panel(this,384,288,768,576,0x030921,.95).setDepth(200),
    textAt(this,384,36,'С КАКОГО МОМЕНТА НАЧАТЬ?',23,'#ffcb83').setDepth(201)]
   this.entries=[]
@@ -253,6 +263,7 @@ class Card extends Chapter{
  }
  down(p){
   if(this.age<=.2)return
+  if(index===9&&p&&(Math.abs(p.x-384)>141||Math.abs(p.y-514)>31))return
   if(index)return go(this,index===route.length-1?0:index+1)
   if(this.picker){
    if(!p)return
@@ -270,6 +281,7 @@ class Card extends Chapter{
  }
  key(k){if(['Space','Enter','ArrowRight'].includes(k))this.down()}
 }
+
 
 
 
