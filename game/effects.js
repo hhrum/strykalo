@@ -49,7 +49,7 @@ class StreetEffects{
   const light=unit(1-(t-this.lastPickup)/.25)
   s.counter.setScale(this.counterBase*(1+.13*light*(this.reduced?0:1)))
   s.counter.setColor(t-hit<.5?'#ffadba':light>.2?'#fffceb':'#8bebff')
-  s.guide.setScale(1+.075*sin(t*5))
+  if(index!==4)s.guide.setScale(1+.075*sin(t*5))
 
  }
  // Draw above the street, but underneath the runner and the pickups.
@@ -127,7 +127,7 @@ class StreetEffects{
   }
   const guide=this.scene.guide
   const phase=mod(t,2.3)
-  if(phase<.5)popFX('glint',phase*2,guide.x+5,guide.y-2,74,28,.78)
+  if(index!==4&&phase<.5)popFX('glint',phase*2,guide.x+5,guide.y-2,74,28,.78)
   if(t-this.scene.joy<2.5){
     const dt=t-this.scene.joy
     for(let k=0;k<5;k++){
@@ -135,7 +135,7 @@ class StreetEffects{
      popFX('sparkle',mod(dt-k*.21,1),px,135+sin(k)*11,33,33,.92)
     }
   }
-  if(!this.reduced){
+  if(index!==4&&!this.reduced){
    for(const p of this.path){
     const u=t-p.time
     const gx=p.x+cam.x-218*u

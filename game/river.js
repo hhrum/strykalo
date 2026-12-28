@@ -21,7 +21,7 @@ class IceRun extends Chapter{
   this.bank=0
   this.ahead=this.add.container(384,145,[
    this.add.image(0,0,'iceRaft').setDisplaySize(86,39),
-   this.add.image(0,-2,'rear').setOrigin(.5,1)
+   this.add.image(0,-2,'rear').setOrigin(.5,1).setScale(1.4)
   ]).setDepth(1)
   this.raft=this.add.image(384,415,'iceRaft').setDisplaySize(122,56).setDepth(61)
   this.contact=this.add.ellipse(384,412,72,10,0x23476c,.42).setDepth(62)

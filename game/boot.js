@@ -63,7 +63,7 @@ class Boot extends Phaser.Scene{
    const w=Math.round(scale*art.width),h=Math.round(scale*art.height)
    glow(64,62,54,'#111831ed')
    c.globalAlpha=.95+.05*sin(phase)
-   c.imageSmoothingEnabled=true
+   c.imageSmoothingEnabled=motif<3
    if(motif>=3)c.filter="grayscale(1) sepia(.6) hue-rotate(165deg) brightness(1.3)"
    c.drawImage(art,Math.round(64-w/2),91-h,w,h)
    c.restore()

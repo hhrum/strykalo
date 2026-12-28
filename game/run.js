@@ -108,7 +108,7 @@ class Run extends Chapter{
  const pose=index===4&&t-hit<.54&&!h?slidingPose((t-hit)/.54):low?slidingPose((t-slide)/.57):h?jumpingPose((t-jump)/.72):'hero_run_0'+Math.floor(t*14)%8
  this.hero.setTexture(this.storm?.shield?'runner-wind':'runner',pose).setPosition(X+pan,Y-h+shift).setAlpha(t-hit<.24?.56:1)
  this.shadow.setPosition(X+pan,Y+shift)
- if(index===4)this.guide.setTexture('kat'+Math.floor(t*13)%8).setOrigin(.5,1).setScale(1.55).setPosition(646+sin(t*1.6)*26,Y-5+shift)
+ if(index===4)this.guide.setTexture('kat'+Math.floor(t*14)%8).setOrigin(.5,1).setScale(2).setPosition(646+sin(t*1.6)*26,Y-5+shift)
  else this.guide.setPosition(664+sin(t*2)*24+pan-(this.rig?.home??0)*127,235+sin(t*3)*17+shift+(this.rig?.home??0)*80)
  for(let g of gems){const x=X+pan+(g.at-t)*speed;g.node.setVisible(!g.off&&x>-32&&x<800).setPosition(x,g.y+sin(t*5+g.at)*3+shift)}
  for(let a of hazards){const x=X+pan+(a.at-t)*speed
