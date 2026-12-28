@@ -192,7 +192,7 @@ class Card extends Chapter{
  const [kind,pic,title,line]=this.step
  this.sequence=null
  this.flakes=null
- const bg=this.backdrop=index===0?this.add.image(384,288,'yard'):background(this,index===16?7:pic)
+ const bg=this.backdrop=kind==='Cover'||kind==='End'?this.add.image(384,288,'yard'):background(this,index===16?7:pic)
  const scenes={
   1:[['windowNight',7,line],['windowNight',7,'Он так и манит за собой. Да и какой толк сидеть\nздесь одному, вспоминая былое?']],
   3:[['pic1',9,'Тут мы с братом могли часами глазеть\nи кидать снежки в тех, кто не нравился.'],['snowball',5,'Кто это сделал?'],['brothers',6,'Это Катька! Лови её!']],
@@ -239,7 +239,7 @@ class Card extends Chapter{
  textAt(this,384,536,'ДАЛЬШЕ    ▸',16,'#9dddff')
  this.progress=this.add.rectangle(46,551,1,3,0xffbe73).setOrigin(0).setDepth(101)
  }else{
- this.star.setPosition(586,186).setScale(.54)
+ this.star.setVisible(false)
  const sky=this.add.graphics().setDepth(90)
  for(let y=0;y<240;y+=4)sky.fillStyle(0x020923,.8*(1-y/240)).fillRect(0,y,768,4)
  textAt(this,384,41,'В А Л Е Н Т И Н     С Т Р Ы К А Л О',19,'#ffcb83').setStroke('#07122d',5)
@@ -247,18 +247,19 @@ class Card extends Chapter{
  textAt(this,384,190,'2016    ✦    10 ЛЕТ АЛЬБОМУ    ✦    2026',18,'#ffda99').setStroke('#081630',6)
  this.flakes=Array.from({length:52},(_,i)=>this.add.rectangle(i*137%768,i*73%576,i%3+2,i%3+2,0xdaefff,.65).setDepth(88))
  if(index){
-  plate(this,384,401,580,96)
-  for(const [x,value,label] of [[205,total,'ИСКРЫ'],[384,river,'НА РЕКЕ'],[563,falls,'ПАДЕНИЯ']]){
-   textAt(this,x,389,String(value),29,'#ffcb80')
-   textAt(this,x,424,label,15,'#afeaff')
+  plate(this,609,314,254,182)
+  for(const [y,value,label] of [[260,total,'ИСКРЫ'],[314,river,'НА РЕКЕ'],[368,falls,'ПАДЕНИЯ']]){
+   textAt(this,504,y,label,18,'#afeaff').setOrigin(0,.5)
+   textAt(this,714,y,String(value),28,'#ffcb80').setOrigin(1,.5)
   }
+  for(const y of [287,341])panel(this,609,y,210,2,0x354c70,1).setDepth(96)
  }else{
   this.picker=null
   this.effectsLabel=menuKey(this,609,310,254,effectsCaption())[1]
   this.musicLabel=menuKey(this,609,246,254,musicCaption())[1]
   menuKey(this,609,462,254,'ВЫБРАТЬ МОМЕНТ')
  }
- menuKey(this,index?384:609,index?500:389,index?282:254,index?'В МЕНЮ':'БЕЖАТЬ',true)
+ menuKey(this,609,index?460:389,254,index?'В МЕНЮ':'БЕЖАТЬ',true)
  if(!index)textAt(this,384,554,'Прыжок — тап или пробел     Подкат — свайп вниз или ↓',17).setStroke('#06122a',5)
  }
  }
