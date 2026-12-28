@@ -12,11 +12,40 @@ function plane(s,key,depth){
   image.y=offset;c=tex.getSourceImage().getContext('2d');c.clearRect(0,0,768,576);paint();tex.refresh()
  }
 }
+function backstage(d,gear,flash){
+ const wings=[I.wingA,I.wingB,I.wingC,I.wingB]
+ const scroll=Math.round(d*.34)
+ for(let i=Math.floor(scroll/512);i*512-scroll<768;i++){
+  const x=i*512-scroll
+  c.drawImage(wings[i%4],x,0,512,448)
+  box(x-6,0,12,448,'#0b0c1b')
+  if(i%4===0)glow(x+256,196,210,'#ffc17745')
+ }
+ box(0,0,768,448,'#080e253d')
+ for(let x=mod(520-Math.round(d*.52),1280)-192;x<768;x+=1280)
+  c.drawImage(I.drape,x,-40,192,456)
+ const order=[0,1,2,0,2,1,0,0,2,1]
+ const track=Math.round(d*.76)
+ for(let i=Math.floor(track/184);i*184-track<768;i++){
+  const img=gear[order[i%order.length]]
+  const h=Math.round(190*img.height/img.width)
+  c.drawImage(img,i*184-track,448-h,190,h)
+ }
+ const shadow=c.createLinearGradient(0,265,0,448)
+ shadow.addColorStop(0,'#060b2000');shadow.addColorStop(1,'#060b2099')
+ box(0,265,768,183,shadow)
+ if(flash>=0&&flash<.68){
+  c.save();c.globalAlpha=(1-flash/.68)*.55
+  glow(560,130,390,'#ffecbd');c.restore()
+ }
+ for(let i=0;i<64;i++)box(mod(151*i-d*.47,768),mod(i*83+t*9,400),2,2,'#ffdda066')
+}
 class Run extends Chapter{
  constructor(){super('Run')}
  create(){
  duration=this.step[3];start();pressed=null
  this.hall=index===12
+ this.stageFlash=-10
  this.last=index===15
  this.offset=index===4?1320:0
  this.cues=this.step[4].slice()
@@ -34,9 +63,7 @@ class Run extends Chapter{
  })
  if(this.hall){
   this.decor.forEach(o=>o.node.setVisible(false))
-  this.back=background(this,5).setDepth(1)
-  this.add.rectangle(384,288,768,576,0x100522,.27).setDepth(2)
-  this.crates=Array.from({length:20},(_,i)=>this.add.image(0,400-(i>=10?69:0),'case').setDisplaySize(122,81).setVisible(i<10||i%5<3).setDepth(2))
+  this.gear=[I.gearA,I.gearB,I.gearC].map(crop)
  }
  if(index===4)this.add.rectangle(384,220,768,440,0xffddab,.15).setDepth(2)
  this.memory=this.add.image(384,240,'pic1').setDepth(2).setAlpha(0).setDisplaySize(768,576)
@@ -66,7 +93,7 @@ class Run extends Chapter{
  if(name==='dog')this.dogAt=t
  if(name==='blizzard'&&this.storm)this.storm.start=at; if(name==='gust')this.wind=t
  if(name==='bells')this.joy=t
- if(name==='flash')this.cameras.main.flash(320,255,194,128)
+ if(name==='flash')this.stageFlash=t
  if(name==='memory'){
  this.memory.setTexture(typeof arg==='string'?arg:'pic'+arg).setDisplaySize(768,576)
  this.memoryAt=t
@@ -99,9 +126,9 @@ class Run extends Chapter{
 
 
  }
- }else this.crates.forEach((obj,i)=>obj.x=mod(113*(i%10)-d*.78,1130)-145)
+ }else this.sky(0,()=>backstage(d,this.gear,t-this.stageFlash))
  if(this.hall)this.road(shift,()=>{
-  for(let x=-Math.round(mod(d,768));x<768;x+=768)c.drawImage(I.floor,0,42,384,30,x,447,768,129)
+  for(let x=-Math.round(mod(d,512));x<768;x+=512)c.drawImage(I.boards,x,447,512,130)
  })
  movementAudio(this,t,jump,slide,h>0)
  streetAudio(this)
