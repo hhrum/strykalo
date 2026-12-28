@@ -20,7 +20,7 @@ for(const name of ['runner','runner-wind','performer']){
  actorData[name]=JSON.parse(fs.readFileSync('actors/'+name+'.json'))
 }
 const clips=[null]
-for(let i=1;i<=10;i++)clips.push('data:audio/mpeg;base64,'+fs.readFileSync('music/'+i+'.mp3').toString('base64'))
+for(let i=1;i<=14;i++)clips.push('data:audio/mpeg;base64,'+fs.readFileSync('music/'+i+'.mp3').toString('base64'))
 const effects={}
 for(const file of fs.readdirSync('sfx')){
  if(file.endsWith('.mp3'))effects[file.slice(0,-4)]=fs.readFileSync('sfx/'+file).toString('base64')

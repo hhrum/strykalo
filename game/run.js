@@ -36,7 +36,7 @@ class Run extends Chapter{
   this.decor.forEach(o=>o.node.setVisible(false))
   this.back=background(this,5).setDepth(1)
   this.add.rectangle(384,288,768,576,0x100522,.27).setDepth(2)
-  this.crates=Array.from({length:4},()=>this.add.image(0,391,'case').setDepth(2))
+  this.crates=Array.from({length:20},(_,i)=>this.add.image(0,400-(i>=10?69:0),'case').setDisplaySize(122,81).setVisible(i<10||i%5<3).setDepth(2))
  }
  if(index===4)this.add.rectangle(384,220,768,440,0xffddab,.15).setDepth(2)
  this.memory=this.add.image(384,240,'pic1').setDepth(2).setAlpha(0).setDisplaySize(768,576)
@@ -49,7 +49,7 @@ class Run extends Chapter{
  this.hud()
  this.rig=this.hall?null:new StreetCamera(this.last,index===4)
  this.fx=this.hall?null:new StreetEffects(this,this.rig)
- this.storm=index===4?new Blizzard(this.rig.reduced):null;this.stepIndex=-1
+ this.storm=null;this.stepIndex=-1
  if(this.fx){
   lightMasks(this)
   for(let i=0;i<8;i++)if(!this.textures.exists('canine'+i))this.textures.addImage('canine'+i,I['fx_dogSeq'+i])
@@ -68,7 +68,7 @@ class Run extends Chapter{
  if(name==='bells')this.joy=t
  if(name==='flash')this.cameras.main.flash(320,255,194,128)
  if(name==='memory'){
- this.memory.setTexture('pic'+arg).setDisplaySize(768,576)
+ this.memory.setTexture(typeof arg==='string'?arg:'pic'+arg).setDisplaySize(768,576)
  this.memoryAt=t
  }
  }
@@ -99,19 +99,24 @@ class Run extends Chapter{
 
 
  }
- }else this.crates.forEach((obj,i)=>obj.x=mod(410*i-d*.78,1640)-150)
+ }else this.crates.forEach((obj,i)=>obj.x=mod(113*(i%10)-d*.78,1130)-145)
  if(this.hall)this.road(shift,()=>{
   for(let x=-Math.round(mod(d,768));x<768;x+=768)c.drawImage(I.floor,0,42,384,30,x,447,768,129)
  })
  movementAudio(this,t,jump,slide,h>0)
  streetAudio(this)
- const pose=low?slidingPose((t-slide)/.57):h?jumpingPose((t-jump)/.72):'hero_run_0'+Math.floor(t*14)%8
+ const pose=index===4&&t-hit<.54&&!h?slidingPose((t-hit)/.54):low?slidingPose((t-slide)/.57):h?jumpingPose((t-jump)/.72):'hero_run_0'+Math.floor(t*14)%8
  this.hero.setTexture(this.storm?.shield?'runner-wind':'runner',pose).setPosition(X+pan,Y-h+shift).setAlpha(t-hit<.24?.56:1)
  this.shadow.setPosition(X+pan,Y+shift)
- this.guide.setPosition(664+sin(t*2)*24+pan-(this.rig?.home??0)*127,235+sin(t*3)*17+shift+(this.rig?.home??0)*80)
+ if(index===4)this.guide.setTexture('kat'+Math.floor(t*13)%8).setOrigin(.5,1).setScale(1.55).setPosition(646+sin(t*1.6)*26,Y-5+shift)
+ else this.guide.setPosition(664+sin(t*2)*24+pan-(this.rig?.home??0)*127,235+sin(t*3)*17+shift+(this.rig?.home??0)*80)
  for(let g of gems){const x=X+pan+(g.at-t)*speed;g.node.setVisible(!g.off&&x>-32&&x<800).setPosition(x,g.y+sin(t*5+g.at)*3+shift)}
  for(let a of hazards){const x=X+pan+(a.at-t)*speed
- a.node.setVisible(!a.off&&x>-88&&x<856).setPosition(x,Y-(a.high?95:29)+shift).setTexture('shade'+(a.motif*8+Math.floor(t*10)%8))}
+ if(index===4){
+  a.node.setTexture('puddle').setPosition(x,Y+shift-9).setDisplaySize(138,47).setVisible(x>-70&&x<838).setAlpha(1)
+  continue
+ }
+ a.node.setVisible(!a.off&&x>-88&&x<856).setPosition(x,Y-(a.high?95:29)+shift).setTexture('shade'+((a.motif+(this.hall?3:0))*8+Math.floor(t*10)%8))}
  let u=t-this.dogAt
  this.dog.visible=u<4.2
  if(this.dog.visible){
@@ -134,7 +139,14 @@ class Run extends Chapter{
  this.front(this.hall?shift:0,()=>{
  if(!this.hall){
   c.save();c.translate(0,Math.round(shift*1.28));foreground(d);c.restore()
-  paintSnow(d+Math.min(2,t-this.wind)*100)
+  if(index===4){
+   for(let i=0;i<94;i++){
+    const x=mod(i*191-d*.22,768),y=mod(i*137+t*(320+i%7*29),580)
+    box(x,y,2,6+i%7,'#c7efff68')
+    if(i%4===0)box(x,465+i%6*7,8+i%11,2,'#9bdaff70')
+   }
+   for(const a of hazards)if(a.node.visible)glow(a.node.x+16*sin(t*4),Y+shift,10,'#fffadaad')
+  }else paintSnow(d+Math.min(2,t-this.wind)*100)
   this.storm?.front();this.fx.front(d);this.storm?.veil()
  }
  for(let p of particles)box(p.x,p.y,4,4,p.col)

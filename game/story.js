@@ -4,18 +4,18 @@ const route=[
  ['Slide',0,'31 декабря','Один огонёк на гирлянде погас.\nА потом я увидел его за окном.',6],
  ['Run',0,'ЗИМНИЙ ДВОР',36,[[6,'dog'],[15,'gust'],[23,'bells'],[31,'dog']]],
  ['Slide',1,'Диктор','В каждом телевизоре — один и тот же диктор.\nА в стекле мы с братом. По колено в снегу.',6],
- ['Run',1,'ПОГОНЯ',36,[[3,'dog'],[5.5,'blizzard'],[17,'bells'],[23,'dog'],[30,'gust'],[33,'bells']]],
+ ['Run',1,'ПОГОНЯ',40,[[3,'dog'],[17,'bells'],[23,'dog'],[30,'gust'],[33,'bells']]],
  ['Slide',2,'У реки','Ветер поднял снег. Когда я открыл глаза,\nмежду нами уже плыли льдины.',5],
- ['Ice',2,'НА ЛЬДИНАХ',36],
+ ['Ice',2,'НА ЛЬДИНАХ',49],
  ['Slide',3,'Подъезд','На том берегу горело одно окно.\nКажется, я помню этот подъезд.',5],
- ['Stairs',3,'ПОДЪЕЗД',36],
+ ['Stairs',3,'ПОДЪЕЗД',69],
  ['Slide',4,'Дома','Тот вечер… Столько я наговорил лишнего тогда.\nНо как иначе?',5],
  ['Kitchen',4,'КУХНЯ',74],
  ['Slide',5,'За кулисами','Где я проснулся? Наша старая гримёрка?\nИ опять эта звезда!',5],
  ['Run',5,'ЗА КУЛИСАМИ',36,[[4,'flash'],[9,'flash'],[14,'bells'],[19,'flash'],[25,'bells'],[31,'flash'],[34,'bells']]],
  ['Balance',6,'РАВНОВЕСИЕ',36],
  ['Slide',6,'Пора назад','Снова упал. Кажется, забыл, зачем бежал.',5],
- ['Run',7,'ОБРАТНЫЙ ПУТЬ',36,[[3,'memory',6],[8,'memory',5],[13,'memory',4],[18,'memory',3],[23,'memory',2],[28,'memory',1],[33,'bells']]],
+ ['Run',7,'ОБРАТНЫЙ ПУТЬ',36,[[3,'memory',6],[8,'memory',5],[13,'memory',4],[18,'memory',3],[23,'memory',2],[27,'memory','brothers'],[30,'memory',1],[33,'bells']]],
  ['Slide',9,'','Та же скамейка. Тот же фонарь.\nЯ остановился. И звезда сама легла на ладонь.',14],
  ['End',7,'РАЗВЛЕЧЕНИЕ']
 ]
@@ -190,9 +190,36 @@ class Card extends Chapter{
  constructor(name){super(name)}
  create(){
  const [kind,pic,title,line]=this.step
- const bg=background(this,index===16?7:pic)
+ this.sequence=null
+ this.flakes=null
+ const bg=this.backdrop=index===0?this.add.image(384,288,'yard'):background(this,index===16?7:pic)
+ const scenes={
+  1:[['windowNight',7,line],['windowNight',7,'Он так и манит за собой. Да и какой толк сидеть\nздесь одному, вспоминая былое?']],
+  3:[['pic1',9,'Тут мы с братом могли часами глазеть\nи кидать снежки в тех, кто не нравился.'],['snowball',5,'Кто это сделал?'],['brothers',6,'Это Катька! Лови её!']],
+  7:[['pic3',5,'Звезда! Я всё же её поймаю!'],['pic3',4,'']]
+ }
+ if(scenes[index]){
+  this.sequence=scenes[index];this.page=0;this.darkBulb=null
+  this.star=this.add.image(0,0,index===1?'windowLight':'guide').setVisible(index!==3)
+  this.captionBox=plate(this,384,491,712,144)
+  this.caption=textAt(this,384,474,'',22)
+  this.nextLabel=textAt(this,384,532,'ДАЛЬШЕ    ▸',16,'#9dddff')
+  this.progress=this.add.rectangle(46,551,1,3,0xffbe73).setOrigin(0).setDepth(101)
+  return this.showPage()
+ }
+ if(index===14){
+  sound('boo',.48)
+  this.tweens.add({targets:bg,y:295,duration:135,yoyo:true,repeat:-1})
+  for(let i=0;i<12;i++){
+   const head=this.add.ellipse(i*69+28,377,56,70,i%2?0x10142b:0x231832)
+   this.tweens.add({targets:head,y:353+i%3*8,duration:210+i%4*45,yoyo:true,repeat:-1})
+   const arm=this.add.graphics().setPosition(i*69,431)
+   arm.fillStyle(i%2?0x10142b:0x231832).fillRoundedRect(-9,-94,18,120,7).fillRoundedRect(-13,-112,26,29,6).fillRect(-8,-131,7,23).fillRect(5,-128,6,21)
+   this.tweens.add({targets:arm,y:385+i%4*10,angle:i%2?22:-20,duration:230+i%5*43,yoyo:true,repeat:-1})
+  }
+ }
  this.tweens.add({targets:bg,scale:bg.scaleX*1.06,duration:8000,ease:'Sine.easeInOut'})
- this.star=this.add.image(613,138,'guide').setVisible(pic!==0)
+ this.star=this.add.image(613,138,'guide').setVisible(pic!==0&&index!==14&&index!==0)
  if(index===9){
   this.star.setVisible(false)
   plate(this,384,472,688,184)
@@ -227,15 +254,39 @@ class Card extends Chapter{
   }
  }else{
   this.picker=null
-  this.effectsLabel=menuKey(this,660,299,184,effectsCaption())[1]
-  this.musicLabel=menuKey(this,660,235,184,musicCaption())[1]
-  menuKey(this,384,491,282,'ВЫБРАТЬ МОМЕНТ')
+  this.effectsLabel=menuKey(this,609,310,254,effectsCaption())[1]
+  this.musicLabel=menuKey(this,609,246,254,musicCaption())[1]
+  menuKey(this,609,462,254,'ВЫБРАТЬ МОМЕНТ')
  }
- menuKey(this,384,index?500:424,282,index?'В МЕНЮ':'БЕЖАТЬ',true)
+ menuKey(this,index?384:609,index?500:389,index?282:254,index?'В МЕНЮ':'БЕЖАТЬ',true)
  if(!index)textAt(this,384,554,'Прыжок — тап или пробел     Подкат — свайп вниз или ↓',17).setStroke('#06122a',5)
  }
  }
+ showPage(){
+  const [texture,,words]=this.sequence[this.page]
+  this.age=0
+  this.backdrop.setTexture(texture).setDisplaySize(768,576)
+  this.caption.setText(words)
+  for(const item of [this.captionBox,this.nextLabel,this.progress])item.setVisible(!!words)
+  this.frame()
+ }
  frame(){
+ if(this.sequence){
+  const u=this.age/this.sequence[this.page][1]
+  this.progress.displayWidth=676*u
+  if(index===1){
+   const a=this.page?8:this.age
+   this.darkBulb??=this.add.circle(302,54,9,0x44332f)
+   this.darkBulb.setAlpha(Math.min(1,a*.65))
+   this.star.setPosition(a<2?302:505,a<2?54:126).setAlpha(a<2?Math.max(0,1-a*.65):Math.min(1,a-2)*(.78+.21*sin(a*4)))
+  }
+  if(index===7){
+   const v=this.page?Math.min(1,u*1.35):0
+   this.star.setPosition(558+77*v,132-60*v+sin(this.age*4)*4).setScale(.7-.56*v).setAlpha(Math.min(1,(1-v)*6))
+  }
+  if(u>=1)this.down()
+  return
+ }
  if(index===16){
   const reveal=Math.min(1,Math.max(0,(this.age-5.5)*2))
   this.lastImage.alpha=reveal
@@ -250,7 +301,7 @@ class Card extends Chapter{
  if(this.progress){this.progress.displayWidth=676*this.age/this.step[4];if(this.age>=this.step[4])this.down()}
  }
  openPicker(){
-  const labels=['31 декабря','Ускользает','Диктор','О брат · Вьюга','У реки','Льдины','Подъезд','Бег по лестнице','Дома','Кухня','За кулисами','Бег за кулисами','Равновесие','Обратный путь','Бесполезно','Во дворе','Итоги']
+  const labels=['31 декабря','Ускользает','Диктор','О брат · Погоня','У реки','Льдины','Подъезд','Бег по лестнице','Дома','Кухня','За кулисами','Бег за кулисами','Равновесие','Обратный путь','Бесполезно','Во дворе','Итоги']
   this.picker=[panel(this,384,288,768,576,0x030921,.95).setDepth(200),
    textAt(this,384,36,'С КАКОГО МОМЕНТА НАЧАТЬ?',23,'#ffcb83').setDepth(201)]
   this.entries=[]
@@ -271,6 +322,7 @@ class Card extends Chapter{
  }
  down(p){
   if(this.age<=.2)return
+  if(this.sequence&&this.page+1<this.sequence.length){this.page++;return this.showPage()}
   if(index===16&&this.age<6){this.age=6;return}
   if(index===9&&p&&(Math.abs(p.x-384)>141||Math.abs(p.y-514)>31))return
   if(index)return go(this,index===route.length-1?0:index+1)
@@ -282,11 +334,11 @@ class Card extends Chapter{
    if(entry.target!==1)runSeed=crypto.getRandomValues(new Uint32Array(1))[0]
    return go(this,entry.target)
   }
-  if(p&&Math.abs(p.x-660)<=92&&Math.abs(p.y-299)<=28)return toggleEffects(this)
-  if(p&&Math.abs(p.x-660)<=92&&Math.abs(p.y-235)<=28)return toggleMusic(this)
-  if(p&&Math.abs(p.x-384)>141)return
-  if(p&&Math.abs(p.y-491)<=26)return this.openPicker()
-  if(!p||Math.abs(p.y-424)<=31)go(this,1)
+  if(p&&Math.abs(p.x-609)<=127&&Math.abs(p.y-310)<=28)return toggleEffects(this)
+  if(p&&Math.abs(p.x-609)<=127&&Math.abs(p.y-246)<=28)return toggleMusic(this)
+  if(p&&Math.abs(p.x-609)>127)return
+  if(p&&Math.abs(p.y-462)<=26)return this.openPicker()
+  if(!p||Math.abs(p.y-389)<=31)go(this,1)
  }
  key(k){if(['Space','Enter','ArrowRight'].includes(k))this.down()}
 }

@@ -1,5 +1,5 @@
 // Album track, offset within the exported clip.
-const cues = {2:[1,0],4:[2,0],6:[3,0],8:[6,0],9:[9,0],10:[4,0],12:[5,0],13:[10,0],15:[7,0],16:[8,0],17:[8,14]}
+const cues = {0:[11,0],1:[12,0],3:[13,0],7:[14,0],2:[1,0],4:[2,0],6:[3,0],8:[6,0],9:[9,0],10:[4,0],12:[5,0],13:[10,0],15:[7,0],16:[8,0],17:[8,14]}
 const soundtrack = new Audio()
 soundtrack.volume = .3
 let currentSong = 0
@@ -21,7 +21,8 @@ function scoreScene(previous,next){
 }
 function unlockMusic(){
  startEffects()
- if(!currentSong){
+ if(index===0)playMusic()
+ else if(!currentSong){
   soundtrack.src=musicClips[1]
   soundtrack.play().catch(()=>{}); soundtrack.pause()
  }
@@ -112,7 +113,7 @@ function movementAudio(scene,time,leap,skid,airborne){
   sound('slide',.62)
  }
  if(beat!==scene.beat&&!airborne&&time-skid>.57){
-  sound(scene.hall||scene.flights?'stair':'step',.42,false,.94+Math.random()*.12)
+  sound(scene.hall||scene.flights?'soft':'step',.42,false,.94+Math.random()*.12)
  }
  scene.beat=beat
 }

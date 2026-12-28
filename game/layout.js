@@ -40,8 +40,10 @@ const entrance=[
  [656,112,3276,.48,false,'landingB','festive']
 ]
 function towerRoute(seconds){
- const time=seconds/entrance.length
- return entrance.map(([from,to,y,obstacle,blocked,back,accent],i)=>({
+ const floors=entrance.concat(entrance.map(([from,to,y,jump,blocked,back,accent])=>
+   [from,to,y+3528,1-jump,blocked,back,accent]))
+ const time=seconds/floors.length
+ return floors.map(([from,to,y,obstacle,blocked,back,accent],i)=>({
    i,from,to,y,obstacle,blocked,back,accent,time,at:i*time,side:Math.sign(to-from),stairs:18,rise:252
  }))
 }

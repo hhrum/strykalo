@@ -13,7 +13,16 @@ class Boot extends Phaser.Scene{
  this.textures.addCanvas('tea7',crop(I.tea7))
  bake(this,'case',144,96,()=>c.drawImage(I.case,5,5,134,91))
  for(const key of ['tea','stairs','floe','monitor','sms','call','kettle'])this.textures.addCanvas(key,I[key])
- const memories=[I.echo0,I.echo1,I.echo2].map(crop)
+ for(const key of ['yard','snowball','brothers','puddle','rear',...Array.from({length:8},(_,i)=>'kat'+i)])this.textures.addImage(key,I[key])
+ bake(this,'windowNight',768,576,()=>{
+  c.drawImage(I.pic0,0,0,768,576)
+  // Cover the large baked star with the neighbouring night sky.
+  c.fillStyle='#142343'
+  c.beginPath();c.arc(505,126,47,0,Math.PI*2);c.fill()
+  for(let i=0;i<15;i++)box(479+i*17%55,96+i*23%62,2,2,'#b4ceef')
+ })
+ bake(this,'windowLight',80,80,()=>{glow(40,40,39,'#73e8ffca');glow(40,40,14,'#deffff');box(37,37,6,6,'#ffffff')})
+ const memories=[I.echo0,I.echo1,I.echo2,I.solo,I.guitar,I.knees].map(crop)
  const visitor=document.createElement('canvas')
  visitor.width=I.runner.width
  visitor.height=I.runner.height
@@ -28,7 +37,7 @@ class Boot extends Phaser.Scene{
  ink.shadowOffsetY=-1
  ink.drawImage(I.runner,0,0)
  this.textures.addAtlas('visitor',visitor,actorData.runner)
- for(let motif=0;motif<3;motif++)for(let frame=0;frame<8;frame++){
+ for(let motif=0;motif<6;motif++)for(let frame=0;frame<8;frame++){
   bake(this,'shade'+(motif*8+frame),176,128,()=>{
    const phase=frame*pi/4
    c.save()
@@ -55,11 +64,13 @@ class Boot extends Phaser.Scene{
    glow(64,62,54,'#111831ed')
    c.globalAlpha=.95+.05*sin(phase)
    c.imageSmoothingEnabled=true
+   if(motif>=3)c.filter="grayscale(1) sepia(.6) hue-rotate(165deg) brightness(1.3)"
    c.drawImage(art,Math.round(64-w/2),91-h,w,h)
    c.restore()
   })
  }
  bake(this,'platform',768,115,()=>c.drawImage(I.floor,0,42,384,30,0,0,768,115));bake(this,'table',440,130,()=>c.drawImage(I.tea,0,Math.round(I.tea.height*.705),4,Math.floor(I.tea.height*.26),0,0,440,130))
+ scoreScene(-1,0)
  this.scene.start('Cover')
  }
 }

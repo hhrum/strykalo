@@ -2,7 +2,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
 const {buildRiver,towerRoute,position}=Function(fs.readFileSync(__dirname+'/layout.js','utf8')+';return {buildRiver,towerRoute,position}')()
 let misses=0
 for(let seed=0;seed<1000;seed++){
- const river=buildRiver(seed,36)
+ const river=buildRiver(seed,49)
  let at=0,lane=1
  for(let row of river.rows){
   assert(!row.block.some(b=>b.lane===row.lane))
@@ -10,7 +10,7 @@ for(let seed=0;seed<1000;seed++){
   assert(row.at-at>1.2)
   at=row.at;lane=row.lane
  }
- if(seed>0)continue;const flights=towerRoute(36)
+ if(seed>0)continue;const flights=towerRoute(69)
  for(let [i,f] of flights.entries()){
   if(i){let last=position(flights[i-1],1)
    assert(Math.abs(last.x-position(f,0).x)<.001)

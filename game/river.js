@@ -19,6 +19,10 @@ class IceRun extends Chapter{
   }
 
   this.bank=0
+  this.ahead=this.add.container(384,145,[
+   this.add.image(0,0,'iceRaft').setDisplaySize(86,39),
+   this.add.image(0,-2,'rear').setOrigin(.5,1)
+  ]).setDepth(1)
   this.raft=this.add.image(384,415,'iceRaft').setDisplaySize(122,56).setDepth(61)
   this.contact=this.add.ellipse(384,412,72,10,0x23476c,.42).setDepth(62)
   this.hero=this.add.sprite(384,412,'performer','surf_0').setOrigin(.5,1).setDepth(63).setScale(2)
@@ -35,6 +39,8 @@ class IceRun extends Chapter{
  frame(dt){
   let t=this.age
   if(t>=this.step[3]){go(this,index+1);return}
+  const phase=t%11
+  this.ahead.setAlpha(Math.max(0,Math.min(1,phase-1,6-phase))).setPosition(384+130*sin(t*.53),150+25*sin(phase))
   this.pos+=Phaser.Math.Clamp(this.lane-this.pos,-dt*4.5,dt*4.5)
 
   const project=(at,lane)=>{
