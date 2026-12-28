@@ -2,21 +2,21 @@
 const route=[
  ['Cover',7,'РАЗВЛЕЧЕНИЕ'],
  ['Slide',0,'31 декабря','Один огонёк на гирлянде погас.\nА потом я увидел его за окном.',6],
- ['Run',0,'01   УСКОЛЬЗАЕТ',40,[[6,'dog'],[15,'gust'],[23,'bells'],[31,'dog']]],
+ ['Run',0,'ЗИМНИЙ ДВОР',36,[[6,'dog'],[15,'gust'],[23,'bells'],[31,'dog']]],
  ['Slide',1,'Диктор','В каждом телевизоре — один и тот же диктор.\nА в стекле мы с братом. По колено в снегу.',6],
- ['Run',1,'02   О БРАТ',36,[[3,'dog'],[5.5,'blizzard'],[17,'bells'],[23,'dog'],[30,'gust'],[33,'bells']]],
+ ['Run',1,'ПОГОНЯ',36,[[3,'dog'],[5.5,'blizzard'],[17,'bells'],[23,'dog'],[30,'gust'],[33,'bells']]],
  ['Slide',2,'У реки','Ветер поднял снег. Когда я открыл глаза,\nмежду нами уже плыли льдины.',5],
- ['Ice',2,'03   92',36],
+ ['Ice',2,'НА ЛЬДИНАХ',36],
  ['Slide',3,'Подъезд','На том берегу горело одно окно.\nКажется, я помню этот подъезд.',5],
- ['Stairs',3,'04   ТЕНИ',36],
- ['Slide',4,'Дома','Кажется, она до сих пор обижается…\nИ как себя вести, неясно.',5],
- ['Kitchen',4,'КУХНЯ',36],
- ['Slide',5,'За кулисами','Я открыл глаза. В зеркале гримёрки\nвместо гирлянды горели лампочки.',5],
- ['Run',5,'06   ЗА КУЛИСАМИ',36,[[4,'flash'],[9,'flash'],[14,'bells'],[19,'flash'],[25,'bells'],[31,'flash'],[34,'bells']]],
- ['Balance',6,'06   ДЕЛАТЬ ЭТО ТРЕЗВЫМ',36],
- ['Slide',7,'Обратный путь','Среди сотен огней я узнал один.\nОн вёл меня домой.',5],
- ['Run',7,'07   БЕСПОЛЕЗНО',36,[[3,'memory',6],[8,'memory',5],[13,'memory',4],[18,'memory',3],[23,'memory',2],[28,'memory',1],[33,'bells']]],
- ['Slide',9,'','Та же скамейка. Тот же фонарь.\nЯ остановился. И звезда сама легла на ладонь.',8],
+ ['Stairs',3,'ПОДЪЕЗД',36],
+ ['Slide',4,'Дома','Тот вечер… Столько я наговорил лишнего тогда.\nНо как иначе?',5],
+ ['Kitchen',4,'КУХНЯ',74],
+ ['Slide',5,'За кулисами','Где я проснулся? Наша старая гримёрка?\nИ опять эта звезда!',5],
+ ['Run',5,'ЗА КУЛИСАМИ',36,[[4,'flash'],[9,'flash'],[14,'bells'],[19,'flash'],[25,'bells'],[31,'flash'],[34,'bells']]],
+ ['Balance',6,'РАВНОВЕСИЕ',36],
+ ['Slide',6,'Пора назад','Снова упал. Кажется, забыл, зачем бежал.',5],
+ ['Run',7,'ОБРАТНЫЙ ПУТЬ',36,[[3,'memory',6],[8,'memory',5],[13,'memory',4],[18,'memory',3],[23,'memory',2],[28,'memory',1],[33,'bells']]],
+ ['Slide',9,'','Та же скамейка. Тот же фонарь.\nЯ остановился. И звезда сама легла на ладонь.',14],
  ['End',7,'РАЗВЛЕЧЕНИЕ']
 ]
 let index=0,total=0,falls=0,river=0
@@ -190,7 +190,7 @@ class Card extends Chapter{
  constructor(name){super(name)}
  create(){
  const [kind,pic,title,line]=this.step
- const bg=background(this,pic)
+ const bg=background(this,index===16?7:pic)
  this.tweens.add({targets:bg,scale:bg.scaleX*1.06,duration:8000,ease:'Sine.easeInOut'})
  this.star=this.add.image(613,138,'guide').setVisible(pic!==0)
  if(index===9){
@@ -200,7 +200,9 @@ class Card extends Chapter{
   menuKey(this,384,514,282,'Помириться',true)
  }else if(index===16){
   plate(this,384,487,704,150)
-  textAt(this,384,466,line,22)
+  this.finalText=textAt(this,384,466,'Среди сотен огней я узнал один.\nОн привёл меня в родной двор.',22)
+  this.lastImage=background(this,pic).setAlpha(0)
+  this.star.setDepth(2)
   textAt(this,384,534,'ДАЛЬШЕ    ▸',16,'#96dbff')
   this.progress=this.add.rectangle(46,551,1,3,0xffbe73).setOrigin(0).setDepth(101)
  }else if(kind==='Slide'){
@@ -234,7 +236,13 @@ class Card extends Chapter{
  }
  }
  frame(){
- if(index===16){this.star.setPosition(532+this.age,304).setScale(.65);this.star.alpha=.35+.27*sin(this.age*3)}
+ if(index===16){
+  const reveal=Math.min(1,Math.max(0,(this.age-5.5)*2))
+  this.lastImage.alpha=reveal
+  if(this.age>=6)this.finalText.setText(this.step[3])
+  this.star.setPosition(613-81*reveal,138+166*reveal).setScale(.65)
+  this.star.alpha=.5+.24*sin(this.age*3)
+ }
  else if(this.flakes){
   this.star.y=186+sin(this.age*2)*4
   this.flakes.forEach((f,i)=>{f.y=(i*73+this.age*(12+i%21))%576;f.x=i*137%768+7*sin(this.age+i)})
@@ -263,6 +271,7 @@ class Card extends Chapter{
  }
  down(p){
   if(this.age<=.2)return
+  if(index===16&&this.age<6){this.age=6;return}
   if(index===9&&p&&(Math.abs(p.x-384)>141||Math.abs(p.y-514)>31))return
   if(index)return go(this,index===route.length-1?0:index+1)
   if(this.picker){

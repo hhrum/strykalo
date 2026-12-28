@@ -1,5 +1,5 @@
 // Album track, offset within the exported clip.
-const cues = {2:[1,0],4:[2,0],6:[3,0],8:[6,0],10:[4,0],12:[5,0],13:[5,36],15:[7,0],16:[8,0],17:[8,8]}
+const cues = {2:[1,0],4:[2,0],6:[3,0],8:[6,0],9:[9,0],10:[4,0],12:[5,0],13:[10,0],15:[7,0],16:[8,0],17:[8,14]}
 const soundtrack = new Audio()
 soundtrack.volume = .3
 let currentSong = 0
@@ -67,6 +67,14 @@ function startEffects(){
   effectsBus=soundContext.createGain()
   effectsBus.gain.value=effectsMuted ? 0 : effectsVolume
   effectsBus.connect(soundContext.destination)
+  const rate=soundContext.sampleRate
+  const tick=soundContext.createBuffer(1,Math.floor(rate*.065),rate)
+  const data=tick.getChannelData(0)
+  for(let i=0;i<data.length;i++){
+   const t=i/rate
+   data[i]=Math.exp(-115*t)*(Math.sin(7300*t)*.55+Math.random()-.5)
+  }
+  sounds.clock=tick
   for(const [name,data] of Object.entries(effectClips)){
    const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0))
    soundContext.decodeAudioData(bytes.buffer).then(buffer=>sounds[name]=buffer)
