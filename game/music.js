@@ -113,11 +113,11 @@ function movementAudio(scene,time,leap,skid,airborne){
   sound('slide',.62)
  }
  if(beat!==scene.beat&&!airborne&&time-skid>.57){
-  const surface=scene.hall||scene.flights?'soft':'step'
+  const surface=scene.flights?'stairs':scene.hall?'soft':scene.step[1]===1?'asphalt':'snow'
   // Pick one of the other two takes so consecutive footfalls always differ.
   scene.foot=((scene.foot??0)+1+Math.floor(Math.random()*2))%3
-  const take=surface+['','Heel','Toe'][scene.foot]
-  sound(sounds[take]?take:surface,.42,false,.97+Math.random()*.06)
+  const take=surface+(scene.hall?['','Heel','Toe'][scene.foot]:scene.foot)
+  sound(sounds[take]?take:surface==='soft'?'soft':surface+'0',.42,false,.97+Math.random()*.06)
  }
  scene.beat=beat
 }
