@@ -21,7 +21,9 @@ class Interlude extends Chapter{
  this.keys=this.input.keyboard.createCursorKeys()
  }
  kitchen(){
+  this.atmosphere=plane(this,"kitchenAir",0)
   this.lastTap=0
+  this.reply=""
   this.tickSecond=0
   this.touches=0
   this.turned=0
@@ -43,14 +45,9 @@ class Interlude extends Chapter{
    [407,168,132,90,'Да как она могла в такую метель меня прогнать?']
   ]
   this.clues=['Может, просто помолчать?','Она ведь остынет со временем?','Может, решится само собой?','Дай себе немного времени.','Подожди. Всё решится само собой.']
-  this.glint=this.add.image(0,0,'guide').setScale(.27).setAlpha(0)
-  this.look=-1
  }
  findObject(p){
   return this.objects.findIndex(([x,y,w,h])=>Math.abs(p.x-x)<w&&Math.abs(p.y-y)<h)
- }
- move(p){
-  if(this.kind==='Kitchen'&&!this.turned)this.look=this.findObject(p)
  }
  up(){this.hold=0}
  down(p){
@@ -59,18 +56,20 @@ class Interlude extends Chapter{
    if(Math.hypot(p.x-525,p.y-351)<55||this.findObject(p)===5)this.accepted=true
    return
   }
+  this.lastTap=this.age
+  this.reply=""
   const i=this.findObject(p)
   if(i<0)return
   const obj=this.objects[i]
   this.reply=obj.seen&&obj[5]?obj[5]:obj[4]
   obj.seen=true
   this.touches++
-  this.lastTap=this.age
-  this.look=i
+
  }
  roomFrame(){
   const a=this.age,quiet=a-this.lastTap
-  if(!this.turned&&quiet>=30)this.turned=a
+  if(!this.turned)this.atmosphere(0,()=>kitchenAtmosphere(a,quiet))
+  if(!this.turned&&quiet>=bulbSeconds*kitchenBulbs.length)this.turned=a
   if(!this.turned&&Math.floor(a)>this.tickSecond){
    this.tickSecond=Math.floor(a)
    sound('clock',.11,false,this.tickSecond%2?1:.85)
@@ -78,7 +77,7 @@ class Interlude extends Chapter{
   if(this.turned){
    const elapsed=a-this.turned
    this.answer.alpha=Math.min(1,elapsed/.55)
-   this.glint.alpha=0
+
    let line=elapsed<.5?'':'— Будешь?'
    if(elapsed>4)line='— Садись, если хочешь.'
    if(elapsed>9)line=''
@@ -88,14 +87,9 @@ class Interlude extends Chapter{
    this.caption.setText(line)
    return
   }
-  this.glint.alpha=0
-  if(this.look>=0&&quiet<.6){
-   const [x,y]=this.objects[this.look]
-   this.glint.setPosition(x,y).setAlpha(.8)
-  }
   let line=a<3?'Надо же что-то сказать…':''
-  if(this.touches&&quiet<2.4)line=this.reply
-  if(this.touches&&quiet>=3&&quiet<6)line=this.clues[Math.min(4,this.touches-1)]
+  if(this.reply&&quiet<2.4)line=this.reply
+  if(this.reply&&quiet>=3&&quiet<6)line=this.clues[Math.min(4,this.touches-1)]
   this.caption.setText(line)
  }
  frame(dt){

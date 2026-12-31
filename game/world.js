@@ -40,9 +40,16 @@ function scenery(){
   I[layer+'_night']=b
  }
 }
+// Signed encounter times in seconds. Negative marks an overhead obstacle.
+const courses={
+ 2:[3.6,7.3,-11.2,14.4,17.1,-21.2,24.3,-27.1,-30.1,33.8],
+ 4:[3.6,-6.8,9.5,-13.1,-15.7,19.5,22.2,-25,28.6,31.2,-34,37.5]
+}
 function start(){
  t=score=queued=0;mode=1;jump=slide=hit=land=-2;particles=[];hazards=[];gems=[]
- for(let i=0;i<Math.floor((duration-1)/3.48);i++){let at=3.6+i*3.48,high=0
+ const course=courses[index]??Array.from({length:Math.floor((duration-1)/3.48)},(_,i)=>3.6+i*3.48)
+ for(const [i,cue] of course.entries()){
+ const at=Math.abs(cue),high=cue<0
  hazards.push({at,high,motif:[2,0,1][i%3]})
  for(let j=-3;j<=3;j++)gems.push({at:at+j*.225,y:Y-36-(high?0:Math.max(0,116-j*j*30))})}
  for(let j=0;j<5;j++)gems.push({at:1+j*.23,y:Y-38})

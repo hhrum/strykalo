@@ -32,16 +32,9 @@ const entrance=[
  [656,112,1260,.55,true, 'landingB','festive'],
  [112,656,1512,.42,true, 'landing','mail'],
  [656,112,1764,.59,true, 'landingC','blue'],
- [112,656,2016,.47,true, 'landingB','festive'],
- [656,112,2268,.50,false,'landing','festive'],
- [112,656,2520,.59,true,'landingC','mail'],
- [656,112,2772,.44,false,'landingB','blue'],
- [112,656,3024,.55,true,'landing','warm'],
- [656,112,3276,.48,false,'landingB','festive']
 ]
 function towerRoute(seconds){
- const floors=entrance.concat(entrance.map(([from,to,y,jump,blocked,back,accent])=>
-   [from,to,y+3528,1-jump,blocked,back,accent]))
+ const floors=entrance
  const time=seconds/floors.length
  return floors.map(([from,to,y,obstacle,blocked,back,accent],i)=>({
    i,from,to,y,obstacle,blocked,back,accent,time,at:i*time,side:Math.sign(to-from),stairs:18,rise:252
@@ -50,4 +43,15 @@ function towerRoute(seconds){
 function position(f,p){
  const q=Math.max(0,Math.min(1,(p-.08)/.84))
  return {x:f.from+(f.to-f.from)*p,y:f.y+q*f.rise}
+}
+
+// Sample the river at the raft's feet. Leave room for the tall upstream
+// edge of a passing floe before crossing into its lane.
+function guideLane(rows,time){
+ const next=rows.findIndex(row=>row.at>time)
+ if(next<0)return rows[rows.length-1]?.lane??1
+ const prev=rows[next-1]??{at:0,lane:1}
+ const target=rows[next]
+ const p=Math.max(0,Math.min(1,(time-prev.at-.53)/(target.at-prev.at-.53-.29)))
+ return prev.lane+(target.lane-prev.lane)*p*p*(3-2*p)
 }

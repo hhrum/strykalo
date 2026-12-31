@@ -112,7 +112,7 @@ class Run extends Chapter{
  if(this.last){
   const u=t-(this.memoryAt??-5)
   const amount=ease(u/.85)*ease((2.35-u)/.85)
-  this.memory.setAlpha(.61*amount)
+  this.memory.setAlpha(.48*amount)
   this.memory.setPosition(384+pan*.27,239+shift*.3)
   this.memory.setDisplaySize(784+18*amount,588+14*amount)
  }
@@ -139,7 +139,7 @@ class Run extends Chapter{
  else this.guide.setPosition(664+sin(t*2)*24+pan-(this.rig?.home??0)*127,235+sin(t*3)*17+shift+(this.rig?.home??0)*80)
  for(let g of gems){const x=X+pan+(g.at-t)*speed;g.node.setVisible(!g.off&&x>-32&&x<800).setPosition(x,g.y+sin(t*5+g.at)*3+shift)}
  for(let a of hazards){const x=X+pan+(a.at-t)*speed
- if(index===4){
+ if(index===4&&!a.high){
   a.node.setTexture('puddle').setPosition(x,Y+shift-9).setDisplaySize(138,47).setVisible(x>-70&&x<838).setAlpha(1)
   continue
  }
@@ -172,7 +172,7 @@ class Run extends Chapter{
     box(x,y,2,6+i%7,'#c7efff68')
     if(i%4===0)box(x,465+i%6*7,8+i%11,2,'#9bdaff70')
    }
-   for(const a of hazards)if(a.node.visible)glow(a.node.x+16*sin(t*4),Y+shift,10,'#fffadaad')
+   for(const a of hazards)if(!a.high&&a.node.visible)glow(a.node.x+16*sin(t*4),Y+shift,10,'#fffadaad')
   }else paintSnow(d+Math.min(2,t-this.wind)*100)
   this.storm?.front();this.fx.front(d);this.storm?.veil()
  }
@@ -183,7 +183,7 @@ class Run extends Chapter{
  })
  this.counter.setText('✦  '+score)
  const a=hazards.find(q=>q.at>t-.12&&!q.off)
- this.hint.setText(a&&a.at-t<1.8?(a.high?'↓   ПОДКАТ':'↑   ПРЫЖОК'):t-hit<.8?'ЧАСТЬ ИСКР ПОТЕРЯНА':this.last&&t>duration-5?'ДОМОЙ':this.dog.visible?'ПЁС БЕЖИТ СЛЕДОМ':'СОБИРАЙ ИСКРЫ')
+ this.hint.setText(a&&a.at-t<1.8?(a.high?'↓   ПОДКАТ  ·  СВАЙП ВНИЗ':'↑   ПРЫЖОК'):t-hit<.8?'ЧАСТЬ ИСКР ПОТЕРЯНА':this.last&&t>duration-5?'ДОМОЙ':this.dog.visible?'ПЁС БЕЖИТ СЛЕДОМ':'СОБИРАЙ ИСКРЫ')
  }
 }
 

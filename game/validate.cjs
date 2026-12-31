@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const {buildRiver,towerRoute,position}=Function(fs.readFileSync(__dirname+'/layout.js','utf8')+';return {buildRiver,towerRoute,position}')()
+const {buildRiver,guideLane,towerRoute,position}=Function(fs.readFileSync(__dirname+'/layout.js','utf8')+';return {buildRiver,guideLane,towerRoute,position}')()
 let misses=0
 for(let seed=0;seed<1000;seed++){
  const river=buildRiver(seed,49)
@@ -8,9 +8,11 @@ for(let seed=0;seed<1000;seed++){
   assert(!row.block.some(b=>b.lane===row.lane))
   assert(Math.abs(row.lane-lane)<=1)
   assert(row.at-at>1.2)
+  for(let offset=-.29;offset<=.53;offset+=.02)assert.equal(guideLane(river.rows,row.at+offset),row.lane)
   at=row.at;lane=row.lane
  }
- if(seed>0)continue;const flights=towerRoute(69)
+ if(seed>0)continue;const flights=towerRoute(20)
+ assert.equal(flights.length,8)
  for(let [i,f] of flights.entries()){
   if(i){let last=position(flights[i-1],1)
    assert(Math.abs(last.x-position(f,0).x)<.001)
@@ -30,3 +32,26 @@ for(let seed=0;seed<1000;seed++){
 }
 assert.equal(misses,0)
 console.log('1000 river layouts and fixed tower: safe lanes, landings, jumps, all pickups OK')
+
+// Simulate both early runs with correct inputs and with jumps alone.
+const simulate=Function('document','index','seconds','useSlides',
+ fs.readFileSync(__dirname+'/world.js','utf8')+`
+ duration=seconds
+ start()
+ let next=0
+ while(t<duration){
+  const a=hazards[next]
+  if(a&&t>=a.at-(a.high?.28:.36)){
+   action(a.high&&useSlides)
+   next++
+  }
+  tick(1/90)
+ }
+ return hazards.filter(a=>a.off).length
+`)
+for(const [chapter,seconds] of [[2,36],[4,40]]){
+ const doc={querySelector:()=>null}
+ assert.equal(simulate(doc,chapter,seconds,true),0)
+ assert(simulate(doc,chapter,seconds,false)>=3)
+}
+console.log('Both early runs cleared with jumps and slides. Jumps alone fail.')

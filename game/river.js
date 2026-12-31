@@ -19,9 +19,17 @@ class IceRun extends Chapter{
   }
 
   this.bank=0
+  // Pixel ponytail anchored at the bottom of the knit cap.
+  const hair=this.pony=this.add.graphics().setPosition(-1,-51).setScale(1.4)
+  const palette={k:0x030303,b:0x512f1c,h:0x96603b,s:0x301c11}
+  ;['           kkk','         kkbhbk','       kkhhhbsk','     kkhhbbssk',
+    '   kkhhbbsskk',' kkhhbbsskk','khbbbsskk','kbsskkk','kkk'].forEach((line,y)=>{
+   for(let x=0;x<line.length;x++)if(line[x]!==' ')
+    hair.fillStyle(palette[line[x]]).fillRect(x-13,y,1,1)
+  })
   this.ahead=this.add.container(384,145,[
    this.add.image(0,0,'iceRaft').setDisplaySize(86,39),
-   this.add.image(0,-2,'rear').setOrigin(.5,1).setScale(1.4)
+   this.add.image(0,-2,'rear').setOrigin(.5,1).setScale(1.4),hair
   ]).setDepth(1)
   this.raft=this.add.image(384,415,'iceRaft').setDisplaySize(122,56).setDepth(61)
   this.contact=this.add.ellipse(384,412,72,10,0x23476c,.42).setDepth(62)
@@ -39,8 +47,11 @@ class IceRun extends Chapter{
  frame(dt){
   let t=this.age
   if(t>=this.step[3]){go(this,index+1);return}
-  const phase=t%11
-  this.ahead.setAlpha(Math.max(0,Math.min(1,phase-1,6-phase))).setPosition(384+130*sin(t*.53),150+25*sin(phase))
+  const phase=t%11,guideY=150+6*sin(t*2)
+  const lane=guideLane(this.layout.rows,t+(415-guideY)/146)
+  this.ahead.setAlpha(Math.max(0,Math.min(1,phase-1,6-phase)))
+    .setPosition(384+(lane-1)*137,guideY).setDepth(guideY/10)
+  this.pony.setAngle(8*sin(t*6))
   this.pos+=Phaser.Math.Clamp(this.lane-this.pos,-dt*4.5,dt*4.5)
 
   const project=(at,lane)=>{

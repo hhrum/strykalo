@@ -8,7 +8,7 @@ const route=[
  ['Slide',2,'У реки','Ветер поднял снег. Когда я открыл глаза,\nмежду нами уже плыли льдины.',5],
  ['Ice',2,'НА ЛЬДИНАХ',49],
  ['Slide',3,'Подъезд','На том берегу горело одно окно.\nКажется, я помню этот подъезд.',5],
- ['Stairs',3,'ПОДЪЕЗД',69],
+ ['Stairs',3,'ПОДЪЕЗД',20],
  ['Slide',4,'Дома','Тот вечер… Столько я наговорил лишнего тогда.\nНо как иначе?',5],
  ['Kitchen',4,'КУХНЯ',74],
  ['Slide',5,'За кулисами','Где я проснулся? Наша старая гримёрка?\nИ опять эта звезда!',5],
@@ -104,9 +104,8 @@ class Chapter extends Phaser.Scene{
   if(e.repeat)return
   if(e.code==='KeyM')return toggleMusic(this)
   if(this.frozen&&['Enter','Space'].includes(e.code))return this.pauseGame()
-  if(e.code==='Escape')return go(this,0)
   if(e.code==='KeyR')return go(this,index)
-  if(e.code==='KeyP')return this.pauseGame()
+  if(e.code==='Escape'||e.code==='KeyP')return this.pauseGame()
   if(!this.frozen)this.key?.(e.code)
  })
  this.input.on('pointerdown',p=>{
